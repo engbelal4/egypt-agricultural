@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-size="normal" data-digits="latin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4736">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="تقويم الزراعة">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<meta name="description" content="ساعة وتاريخ ميلادي وهجري وقبطي مع تقويم الزراعة المصري">
+<title>تقويم الزراعة — الساعة والتواريخ</title>
+<style>
+:root{
+  --bg:#f5f1e6; --card:#fffdf7; --ink:#16241d; --muted:#5d6d64;
+  --green:#0f4736; --green2:#1d6b4f; --gold:#a97c14; --goldbg:#f4e6c2;
+  --line:#e3dcc8; --shadow:0 8px 22px rgba(15,60,45,.09); --r:1.1rem;
+  --chip:#eef3ec; --hero1:#0f4736; --hero2:#1d6b4f; --heroink:#ffffff; --btn:#0f4736; --btnink:#ffffff;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0c1512; --card:#121d18; --ink:#eaf1ec; --muted:#9db2a7;
+    --green:#7fd0ac; --green2:#9adfbe; --gold:#e0b45a; --goldbg:#2b2413;
+    --line:#23332c; --shadow:0 8px 22px rgba(0,0,0,.45); --chip:#1a2a23;
+    --hero1:#12362a; --hero2:#1a5540; --heroink:#eaf5ee; --btn:#2f7d5f; --btnink:#f2fbf6;
+  }
+}
+*{box-sizing:border-box}
+html{font-size:17px;-webkit-text-size-adjust:100%}
+html[data-size="big"]{font-size:22px}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic","Traditional Arabic",Tahoma,Arial,sans-serif;
+  line-height:1.5;
+}
+.wrap{max-width:44rem;margin:0 auto;padding:.9rem .9rem 2.5rem}
+header{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:.2rem 0 .9rem}
+.brand{font-weight:800;font-size:1.05rem;letter-spacing:.01em;flex:1 1 auto;min-width:0}
+.brand small{display:block;font-weight:500;font-size:.72rem;color:var(--muted);letter-spacing:0}
+.tools{display:flex;gap:.4rem;flex-wrap:nowrap;justify-content:flex-end;flex:0 0 auto}
+button{font-family:inherit;font-size:.8rem;color:var(--ink);background:var(--card);
+  border:1px solid var(--line);border-radius:.7rem;padding:.5rem .7rem;min-height:2.6rem;
+  cursor:pointer;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+button:active{transform:translateY(1px)}
+button[aria-pressed="true"]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:1rem;margin-bottom:.9rem}
+/* clock */
+.clockline{display:flex;align-items:baseline;justify-content:center;gap:.45rem;direction:ltr}
+.clock{font-size:3.5rem;font-weight:800;line-height:1;letter-spacing:.01em;
+  font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+.ampm{font-size:1.15rem;font-weight:700;color:var(--muted)}
+.weekday{text-align:center;margin-top:.45rem;font-size:1.15rem;font-weight:700;color:var(--green2)}
+.secbar{height:.25rem;border-radius:1rem;background:var(--chip);margin:.85rem 0 0;overflow:hidden}
+.secbar>i{display:block;height:100%;width:0;background:var(--green);border-radius:1rem;transition:width .3s linear}
+/* dates */
+.dates{margin-top:.9rem;border-top:1px solid var(--line);padding-top:.55rem}
+.row{display:flex;align-items:center;gap:.5rem;padding:.45rem 0;flex-wrap:wrap}
+.row+.row{border-top:1px dashed var(--line)}
+.lbl{font-size:.72rem;font-weight:700;color:var(--muted);background:var(--chip);
+  border-radius:.5rem;padding:.15rem .5rem;min-width:3.6rem;text-align:center}
+.val{font-size:1.02rem;font-weight:600}
+.val b{font-weight:800}
+.adj{margin-inline-start:auto;display:flex;gap:.3rem}
+.adj button{min-height:2.1rem;padding:.15rem .55rem;font-size:.95rem;font-weight:700;line-height:1}
+/* hero month */
+.hero{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--hero1),var(--hero2));color:var(--heroink);
+  border:none}
+.hero:before{content:"";position:absolute;inset:auto -20% -60% -20%;height:70%;border-radius:50%;
+  background:rgba(255,255,255,.07)}
+.hero .top{display:flex;align-items:flex-end;justify-content:space-between;gap:.6rem;position:relative}
+.cmonth{font-size:2.1rem;font-weight:800;line-height:1.1}
+.cmonth small{display:block;font-size:.72rem;font-weight:600;opacity:.85;letter-spacing:.02em}
+.cday{font-size:1.55rem;font-weight:800;background:rgba(255,255,255,.16);border-radius:.8rem;
+  padding:.25rem .7rem;white-space:nowrap}
+.season{display:inline-block;margin-top:.6rem;font-size:.75rem;font-weight:700;
+  background:rgba(255,255,255,.18);border-radius:1rem;padding:.2rem .7rem;position:relative}
+.range{font-size:.82rem;opacity:.9;margin-top:.35rem;position:relative}
+.prog{height:.45rem;background:rgba(255,255,255,.22);border-radius:1rem;margin:.85rem 0 .4rem;position:relative}
+.prog>i{display:block;height:100%;background:#fff;border-radius:1rem;width:0}
+.progtext{font-size:.76rem;opacity:.9;position:relative}
+.proverb{position:relative;margin-top:.85rem;padding:.6rem .8rem;border-radius:.8rem;
+  background:rgba(255,255,255,.13);font-size:.95rem;font-weight:600}
+.proverb span{opacity:.85;font-weight:500;font-size:.8rem;display:block;margin-top:.2rem}
+h2{font-size:.95rem;margin:0 0 .7rem;color:var(--green2);letter-spacing:.01em}
+h2 .cnt{font-weight:600;color:var(--muted);font-size:.75rem}
+.tasks .item{display:flex;gap:.6rem;padding:.5rem 0}
+.tasks .item+.item{border-top:1px solid var(--line)}
+.tasks .k{flex:0 0 4.6rem;font-size:.74rem;font-weight:800;color:var(--gold);
+  background:var(--goldbg);border-radius:.5rem;padding:.15rem .4rem;text-align:center;height:fit-content}
+.tasks .v{font-size:.95rem;flex:1}
+/* next month */
+.next .big{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+.next .nm{font-size:1.3rem;font-weight:800}
+.next .meta{color:var(--muted);font-size:.82rem}
+.count{display:inline-block;font-weight:800;color:var(--green2)}
+/* year grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.45rem}
+.mbtn{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.55rem .3rem;min-height:3.6rem}
+.mbtn .n{font-weight:800;font-size:.95rem}
+.mbtn .d{font-size:.66rem;color:var(--muted)}
+.mbtn.cur{border-color:var(--green);background:var(--chip)}
+.mbtn.cur .n{color:var(--green2)}
+.detail{margin-top:.85rem;border-top:1px solid var(--line);padding-top:.8rem}
+.detail h3{margin:.1rem 0 .35rem;font-size:1.05rem}
+.detail .sub{color:var(--muted);font-size:.78rem;margin-bottom:.5rem}
+.detail ul{margin:.3rem 0 .6rem;padding-inline-start:1.1rem}
+.detail li{font-size:.92rem;margin:.15rem 0}
+.detail .ev{font-size:.82rem;background:var(--goldbg);border-radius:.6rem;padding:.4rem .6rem;color:var(--ink)}
+footer{color:var(--muted);font-size:.76rem;padding:.2rem .2rem 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:.7rem .9rem}
+summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:.85rem}
+footer p{margin:.5rem 0 0;line-height:1.6}
+footer a{color:var(--green2)}
+html[data-size="big"] .tools button{font-size:.62rem;min-height:2.1rem;padding:.4rem .5rem}
+html[data-size="big"] header{align-items:flex-start}
+@media (max-width:26rem){.clock{font-size:3rem}.cmonth{font-size:1.8rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">تقويم الزراعة<small>الساعة والتاريخ الميلادي والهجري والقبطي</small></div>
+    <div class="tools">
+      <button id="btnSize" aria-pressed="false" title="تكبير الخط">وضع كبير</button>
+      <button id="btnDigits" aria-pressed="false" title="تبديل شكل الأرقام">١٢٣</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="clockline"><span class="clock" id="clock">--:--:--</span><span class="ampm" id="ampm"></span></div>
+    <div class="weekday" id="weekday">…</div>
+    <div class="secbar"><i id="secbar"></i></div>
+    <div class="dates">
+      <div class="row">
+        <span class="lbl">ميلادي</span>
+        <span class="val" id="gDate">…</span>
+      </div>
+      <div class="row">
+        <span class="lbl">هجري</span>
+        <span class="val" id="hDate">…</span>
+        <span class="adj">
+          <button id="hMinus" aria-label="يوم أقل">−</button>
+          <button id="hPlus" aria-label="يوم أكثر">+</button>
+        </span>
+      </div>
+      <div class="row">
+        <span class="lbl">قبطي</span>
+        <span class="val" id="cDate">…</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card hero">
+    <div class="top">
+      <div class="cmonth" id="cMonthName">…<small id="cMonthLatin"></small></div>
+      <div class="cday" id="cDay">—</div>
+    </div>
+    <div class="season" id="season">…</div>
+    <div class="range" id="cRange"></div>
+    <div class="prog"><i id="progBar"></i></div>
+    <div class="progtext" id="progText"></div>
+    <div class="proverb" id="proverb"></div>
+  </section>
+
+  <section class="card tasks">
+    <h2>شغل الشهر</h2>
+    <div id="taskList"></div>
+  </section>
+
+  <section class="card next">
+    <h2>الشهر الجاي</h2>
+    <div class="big"><span class="nm" id="nextName">…</span><span class="meta" id="nextMeta"></span></div>
+    <div class="meta" id="nextLine" style="margin-top:.4rem"></div>
+  </section>
+
+  <section class="card">
+    <h2>السنة القبطية <span class="cnt" id="cyearLabel"></span></h2>
+    <div class="grid" id="yearGrid"></div>
+    <div class="detail" id="detail" hidden></div>
+  </section>
+
+  <footer>
+    <details>
+      <summary>المصادر والملاحظات</summary>
+      <p><b>الشهور والتقويم الزراعي:</b> من مادة «Calendar and Agriculture» في <i>The Coptic Encyclopedia</i> (Cérès Wissa Wassef)، الطبعة الدولية، Claremont Colleges Digital Library — <a href="https://ccdl.claremont.edu/digital/api/collection/cce/id/408/download" target="_blank" rel="noopener">ccdl.claremont.edu</a>. الأمثال والأعمال الزراعية منقولة عن المادة، مع تصريف بسيط للعربية المصرية.</p>
+      <p><b>التاريخ القبطي:</b> محسوب داخل الصفحة من التاريخ الميلادي. رأس السنة القبطية (١ توت) يوم ١١ سبتمبر، وييجي ١٢ سبتمبر في السنة اللي بعد الكبيسة. اليوم القبطي في الكنيسة يبدأ من الغروب، وهنا التاريخ باليوم الميلادي.</p>
+      <p><b>التاريخ الهجري:</b> محسوب بتقويم أم القرى، وممكن يفرق يوم عن رؤية الهلال في مصر. استخدم زرار − و + لتظبيطه، والاختيار بيتحفظ.</p>
+      <p><b>الملاحظة الأهم:</b> الشغل المكتوب هو التقويم الزراعي التقليدي في مصر، واتغير بعد السد العالي والري الدائم. قبل ما تعتمد على ميعاد زراعة أو رش، راجع الإرشاد الزراعي في مديرية الزراعة.</p>
+      <p>الصفحة شغالة أوفلاين بالكامل: مفيش أي تحميل من النت، وتقدر تحفظها على الموبايل أو الكمبيوتر.</p>
+    </details>
+  </footer>
+
+</div>
+<script>
+/* ===== بيانات الشهور القبطية والعمل الزراعي ===== */
+const MONTHS = [
+ {n:"توت", lat:"Tut", season:"زراعة العروة الشتوية",
+  pro:"توت: اروي ولا تفوت", gl:"ريّ الأراضي وتجهيزها",
+  plant:["البرسيم","الشبت","الكرنب","اللفت","القلقاس","الخس","الكرفس","الفول"],
+  harv:["القطن","البصل بيستوي","البلح","الرمان","الليمون","السفرجل"],
+  field:"أقصى الفيضان وريّ الأراضي. من أول توت تبدأ زراعة الشتوي في كل حتة.",
+  ev:["١ توت: رأس السنة القبطية (النيروز)"],
+  sum:"بداية الشتوي: برسيم وقمح وفول، وحصاد القطن."},
+ {n:"بابة", lat:"Babah", season:"زراعة العروة الشتوية",
+  pro:"بابة: اخش واقفل البوابة", gl:"الرطوبة والندى التقيل",
+  plant:["البرسيم","القمح","الشعير","الحلبة","البسلة","الينسون","الشمر","الأرز","الثوم","البصل"],
+  harv:["السمسم","الحنة","الفول السوداني","القطن (العروة التانية)"],
+  field:"الحرث والزراعة في البلد كله. «الزرع كله متوقف على بابة».",
+  ev:[],
+  sum:"شهر الزراعة الكبير: قمح وشعير وفول وبرسيم."},
+ {n:"هاتور", lat:"Hatur", season:"زراعة العروة الشتوية",
+  pro:"هاتور أبو الذهب المنثور", gl:"أحسن ميعاد لزراعة القمح",
+  plant:["القمح","العصفر","الكزبرة","العدس","خضار السوق","اللفت","البطاطس","الذرة"],
+  harv:["الأرز بيستوي","الترمس والحلبة والفول والحمص (آخر موسمهم)","الزيتون وبذرة الفلفل"],
+  field:"آخر القطن، وأول اليوسفي، والزبدة البلدية من لبن البرسيم. «لو فاتك زرع هاتور استنى السنة تدور».",
+  ev:[],
+  sum:"آخر فرصة للقمح والفول: اللي تفوته هاتور يستنى سنة."},
+ {n:"كيهك", lat:"Kiyahk", season:"الشتاء والأربعينيات",
+  pro:"كيهك: صباحك مساك", gl:"أقصر نهار وأطول ليل",
+  plant:["الخس","الفول","شتل المشمش والبرقوق","خضار السوق في الصعيد"],
+  harv:["الذرة","البصل الأخضر","قصب السكر في الصعيد"],
+  field:"الأربعينية الأولى من ١ كيهك لـ ١١ طوبة: أبرد وأمطر وقت في السنة. آخر الزراعة الشتوية، وتجهيز الأرض للصيفي، وتطهير الترع والمصارف، وتقليم النخيل والعنب. «اللي ما ربّع برسيم في كيهك، ادعو عليها بالهلاك».",
+  ev:["٢٩ كيهك: عيد الميلاد"],
+  sum:"أبرد شهر: آخر زراعة شتوية وتجهيز الأرض للصيفي."},
+ {n:"طوبة", lat:"Tubah", season:"الشتاء والأربعينيات",
+  pro:"طوبة أبو البرد والعوّة", gl:"أشد شهور البرد",
+  plant:["شتل النخيل والشجر","الرمان","الخوخ","الطماطم","الباذنجان","الفلفل","البصل","الجزر","الينسون","العصفر","الذرة الصيفية","الحنة"],
+  harv:["الأرز","الحلبة","الفول","الشبت"],
+  field:"الأربعينية التانية من الغطاس (١١ طوبة) لـ ٢٠ أمشير. «تطويب الأرض»: رية غزيرة للأرض البور قبل الصيفي. تقليم العنب والنخيل. القصب والموالح والقرع والقلقاس.",
+  ev:["١١ طوبة: الغطاس، وبداية الأربعينية التانية"],
+  sum:"الغطاس في ١١ طوبة: بداية الأربعينية التانية وتطويب الأرض."},
+ {n:"أمشير", lat:"Amshir", season:"الشتاء والأربعينيات",
+  pro:"أمشير أبو الزعابيب الكتير", gl:"شهر الرياح والعواصف",
+  plant:["القطن (الصعيد الأول)","الذرة","القصب","شتل أشجار الفاكهة"],
+  harv:["الثوم","البصل","الحلبة"],
+  field:"الأربعينية التالتة من ٢١ أمشير لآخر برمهات: حصاد الشتوي وبداية الصيفي. تسميد النخيل، وأول الخيار. «أمشير يقول للزرع: سير بلا تعسير».",
+  ev:["٢١ أمشير: بداية الأربعينية التالتة"],
+  sum:"آخر البرد: بداية القطن في الصعيد وحصاد البصل والثوم."},
+ {n:"برمهات", lat:"Baramhat", season:"الحصاد والصيفي",
+  pro:"برمهات: روح الغيط وهات كل الحاجات", gl:"شهر المحاصيل",
+  plant:["القصب","القطن","السمسم","البقول","الكمون","البامية","البطيخ (بعد الاعتدال الربيعي)"],
+  harv:["البسلة","الكتان","البصل","الفول","الحلبة"],
+  field:"أيام الحسوم في أول الشهر (٢٩ أمشير و٤ و٧ برمهات) ما يزرعوش فيها. رياح التراب في أوله بتضر شتلات القطن، وبعد الاعتدال الربيعي الصيفي ينجح في شمال الدلتا.",
+  ev:[],
+  sum:"حصاد الشتوي وزراعة الصيفي: قطن وسمسم وبامية."},
+ {n:"برمودة", lat:"Baramudah", season:"الحصاد والصيفي",
+  pro:"برمودة: دق العمود ولا يفضل في الغيط عود", gl:"شهر درس الغلال",
+  plant:["الذرة","القصب","الأرز","الفول السوداني","الحنة","النيلة"],
+  harv:["الفول","الكتان","الحلبة","البصل","الشعير","الترمس","البطاطس","القمح","العسل"],
+  field:"درس الغلال، وكل واحد مستني دوره. التوت والبطيخ، وموسم الورد اللي بيتقطر منه العطر.",
+  ev:[],
+  sum:"شهر درس القمح: الحصاد الكبير وجمع العسل."},
+ {n:"بشنس", lat:"Bashans", season:"الحصاد والصيفي",
+  pro:"بشنس يكنس الغيط كنس", gl:"الغيط يفضى بعد الحصاد",
+  plant:["الذرة","السمسم","الأرز","القلقاس","النيلة"],
+  harv:["القمح","البصل","آخر البرسيم","الورد","زهر العصفر"],
+  field:"تسميد النخيل، وبداية الصيفي في الصعيد. التفاح والبرقوق والشمام والمشمش.",
+  ev:[],
+  sum:"الغيط يفضى: حصاد القمح والبصل وآخر البرسيم."},
+ {n:"بؤونة", lat:"Ba'unah", season:"الحر والفيضان",
+  pro:"بؤونة تفلق الحجر", gl:"حر وجفاف",
+  plant:["الأرز","الملوخية","الخيار","الذرة"],
+  harv:["البرسيم في الفيوم والدلتا","العسل","التين","البرقوق","التين الشوكي","العنب","الخوخ","المشمش"],
+  field:"النيل في أقل مستوى، وميته بتعكر فتحتاج فلترة. حر شديد. «بؤونة تنشّف المية في الشجر».",
+  ev:["١٢ بؤونة: نقطة النيل"],
+  sum:"أحر شهر: النيل في أدنى مستوى، وزراعة الأرز والملوخية."},
+ {n:"أبيب", lat:"Abib", season:"الحر والفيضان",
+  pro:"أبيب طباخ العنب والتين", gl:"العنب والتين يستووا",
+  plant:["الأرز","الذرة","شتل الجوافة والتوت","نقع الكتان"],
+  harv:["العنب","التين","البقول","خضار الجناين","البطيخ الصيفي"],
+  field:"أول الشهر مية النيل بتقل، وآخره بتبدأ تعلى. رياح شمالية ١٥ يوم بتتبادل مع رياح الخماسين. تجهيز الأرض للزراعة الجاية.",
+  ev:[],
+  sum:"العنب والتين يستووا، والنيل يبدأ يعلى في آخر الشهر."},
+ {n:"مسرى", lat:"Misra", season:"الحر والفيضان",
+  pro:"مسرى تجري فيها كل ترعة عشرة", gl:"شهر الفيضان",
+  plant:["الأرز","الفجل","الجزر","البصل","الطماطم","اللفت","البنجر"],
+  harv:["الزيتون الأخضر","السمسم","القطن في الجنوب"],
+  field:"المية بتطلع على الشطوط وتجري في كل ترعة. حر شديد، والحشرات والناموس كتير.",
+  ev:[],
+  sum:"شهر الفيضان: المية في كل ترعة، وزراعة البصل والفجل والطماطم."},
+ {n:"النسئ", lat:"Nasie", season:"آخر السنة",
+  pro:"", gl:"",
+  plant:[],
+  harv:[],
+  field:"٥ أيام آخر السنة القبطية (٦ في السنة الكبيسة)، بين مسرى وتوت. المصدر القديم ما ذكرش لها شغل زراعي مخصوص: أيام استعداد في الكنيسة، ووقت إقفال حساب السنة وتجهيز الأرض للموسم الجديد.",
+  ev:[],
+  sum:"آخر السنة القبطية: أيام قليلة استعداد للموسم الجديد."}
+];
+const SEASON_OF = i => MONTHS[i].season;
+const HIJRI_MONTHS = ["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+const GREG_MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const WEEKDAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+/* ===== أدوات ===== */
+const $ = id => document.getElementById(id);
+const AR_D = "٠١٢٣٤٥٦٧٨٩";
+const state = { digits:"latin", size:"normal", hijriAdj:0 };
+const store = (k,v) => { try{ localStorage.setItem(k,v); }catch(e){} };
+const read  = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const N = v => state.digits==="ar" ? String(v).replace(/[0-9]/g, d => AR_D[+d]) : String(v);
+
+/* ===== تحويلات التاريخ (ميلادي / قبطي) ===== */
+const EPOCH = 1824665; /* جوليان داي لـ ١ توت سنة ١ */
+function g2j(y,m,d){ const a=Math.floor((14-m)/12), y2=y+4800-a, m2=m+12*a-3;
+  return d + Math.floor((153*m2+2)/5) + 365*y2 + Math.floor(y2/4) - Math.floor(y2/100) + Math.floor(y2/400) - 32045; }
+function j2g(j){ const a=j+32044, b=Math.floor((4*a+3)/146097), c=a-Math.floor(146097*b/4),
+  d=Math.floor((4*c+3)/1461), e=c-Math.floor(1461*d/4), m=Math.floor((5*e+2)/153);
+  return { d:e-Math.floor((153*m+2)/5)+1, m:m+3-12*Math.floor(m/10), y:100*b+d-4800+Math.floor(m/10) }; }
+function j2c(j){ const days=j-EPOCH, Y=Math.floor((4*days+3)/1461), ys=365*Y+Math.floor(Y/4),
+  doy=days-ys; return { y:Y, m:Math.floor(doy/30)+1, d:doy%30+1 }; }
+function c2j(y,m,d){ return EPOCH + 365*y + Math.floor(y/4) + (m-1)*30 + (d-1); }
+const cLen = (y,m) => m<13 ? 30 : (y%4===3 ? 6 : 5);
+const pad2 = n => (n<10?"0":"")+n;
+
+/* ===== هجري: أم القرى من المتصفح، وحساب احتياطي ===== */
+function jdnToIslamic(jdn){
+  let l = jdn - 1948440 + 10632;
+  const n = Math.floor((l-1)/10631);
+  l = l - 10631*n + 354;
+  const j = Math.floor((10985-l)/5316)*Math.floor((50*l)/17719) + Math.floor(l/5670)*Math.floor((43*l)/15238);
+  l = l - Math.floor((30-j)/15)*Math.floor((17719*j)/50) - Math.floor(j/16)*Math.floor((15238*j)/43) + 29;
+  const m = Math.floor((24*l)/709), d = l - Math.floor((709*m)/24), y = 30*n + j - 30;
+  return { y, m, d };
+}
+function hijriOf(dt){
+  const d = new Date(dt.getTime() + state.hijriAdj*86400000);
+  try{
+    const f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"});
+    const p = {}; f.formatToParts(d).forEach(x => { if(x.type!=="literal") p[x.type]=parseInt(x.value,10); });
+    if(p.year && p.month && p.day) return { y:p.year, m:p.month, d:p.day, cal:"أم القرى" };
+  }catch(e){}
+  const h = jdnToIslamic(g2j(d.getFullYear(), d.getMonth()+1, d.getDate()));
+  return { y:h.y, m:h.m, d:h.d, cal:"حساب تقديري" };
+}
+
+/* ===== نصوص ===== */
+function leftText(n){
+  if(n<=0) return "النهارده آخر يوم في الشهر";
+  if(n===1) return "باقي يوم واحد";
+  if(n===2) return "باقي يومين";
+  if(n<=10) return "باقي "+N(n)+" أيام";
+  return "باقي "+N(n)+" يوم";
+}
+const gShort = g => N(g.d)+"/"+N(g.m);
+const dayWord = n => n===1 ? "يوم واحد" : n===2 ? "يومين" : (n<=10 ? "أيام" : "يوم");
+const gLong  = g => N(g.d)+" "+GREG_MONTHS[g.m-1]+" "+N(g.y);
+
+/* ===== الرسم ===== */
+let lastDayKey = "";
+function tickClock(){
+  const now = new Date();
+  let h = now.getHours(); const p = h<12 ? "ص" : "م";
+  h = h % 12; if(h===0) h = 12;
+  $("clock").textContent = N(pad2(h))+":"+N(pad2(now.getMinutes()))+":"+N(pad2(now.getSeconds()));
+  $("ampm").textContent = p;
+  $("secbar").style.width = (now.getSeconds()/60*100).toFixed(1)+"%";
+  const key = now.getFullYear()+"-"+now.getMonth()+"-"+now.getDate();
+  if(key !== lastDayKey){ lastDayKey = key; render(); }
+}
+function render(){
+  const now = new Date();
+  const gy = now.getFullYear(), gm = now.getMonth()+1, gd = now.getDate();
+  const j = g2j(gy,gm,gd);
+  const c = j2c(j), h = hijriOf(now);
+  const M = MONTHS[c.m-1];
+
+  $("weekday").textContent = "يوم "+WEEKDAYS[now.getDay()];
+  $("gDate").innerHTML = "<b>"+gLong({y:gy,m:gm,d:gd})+"</b>";
+  $("hDate").innerHTML = "<b>"+N(h.d)+" "+HIJRI_MONTHS[h.m-1]+" "+N(h.y)+" هـ</b>"+
+    (state.hijriAdj!==0 ? ' <span style="color:var(--muted);font-size:.8em">('+(state.hijriAdj>0?"+":"−")+N(Math.abs(state.hijriAdj))+" يوم)</span>" : "");
+  $("cDate").innerHTML = "<b>"+N(c.d)+" "+M.n+" "+N(c.y)+"</b> <span style=\"color:var(--muted);font-size:.8em\">للشهداء</span>";
+
+  $("cMonthName").childNodes[0].nodeValue = M.n;
+  $("cMonthLatin").textContent = M.lat;
+  $("cDay").textContent = N(c.d);
+  $("season").textContent = M.season;
+
+  const len = cLen(c.y,c.m);
+  const st = j2g(c2j(c.y,c.m,1)), en = j2g(c2j(c.y,c.m,len));
+  $("cRange").textContent = "من "+gLong(st)+" إلى "+gLong(en);
+  $("progBar").style.width = (c.d/len*100).toFixed(1)+"%";
+  const nm = c.m===13 ? 1 : c.m+1;
+  const nmName = MONTHS[nm-1].n;
+  $("progText").textContent = "يوم "+N(c.d)+" من "+N(len)+" · "+leftText(len-c.d)+" على ١ "+nmName;
+
+  if(M.pro){
+    $("proverb").innerHTML = "«"+M.pro+"»"+(M.gl?"<span>"+M.gl+"</span>":"");
+  } else {
+    $("proverb").innerHTML = "٥ أيام (٦ في السنة الكبيسة) آخر السنة القبطية";
+  }
+
+  const items = [];
+  if(M.plant.length) items.push(["بيتزرع", M.plant.join("، ")]);
+  if(M.harv.length)  items.push(["بيتحصد", M.harv.join("، ")]);
+  items.push(["شغل الحقل", M.field]);
+  $("taskList").innerHTML = items.map(x =>
+    '<div class="item"><span class="k">'+x[0]+'</span><span class="v">'+x[1]+'</span></div>').join("");
+
+  /* الشهر الجاي */
+  const ny = nm===1 ? c.y+1 : c.y;
+  const nst = j2g(c2j(ny,nm,1));
+  const nDays = (c2j(ny,nm,1) - j);
+  $("nextName").textContent = MONTHS[nm-1].n;
+  $("nextMeta").textContent = "يبدأ "+gLong(nst)+" · "+leftText(nDays);
+  $("nextLine").textContent = MONTHS[nm-1].sum;
+
+  $("cyearLabel").textContent = "سنة "+N(c.y)+" للشهداء";
+  renderYear(c);
+}
+function renderYear(c){
+  const box = $("yearGrid");
+  if(!box.dataset.done){
+    box.innerHTML = MONTHS.map((m,i) => {
+      const st = j2g(c2j(c.y, i+1, 1));
+      return '<button class="mbtn" data-i="'+i+'"><span class="n">'+m.n+'</span><span class="d">'+gShort(st)+'</span></button>';
+    }).join("");
+    box.dataset.done = "1";
+    box.addEventListener("click", ev => {
+      const b = ev.target.closest(".mbtn"); if(!b) return;
+      const i = +b.dataset.i;
+      box.querySelectorAll(".mbtn").forEach(x => x.classList.toggle("cur", x===b));
+      showDetail(i, box.dataset.cy);
+    });
+  }
+  box.dataset.cy = c.y;
+  const start = j2g(c2j(c.y,1,1));
+  box.querySelectorAll(".mbtn").forEach((b,i) => {
+    const st = j2g(c2j(c.y, i+1, 1));
+    b.querySelector(".d").textContent = gShort(st);
+    b.classList.toggle("cur", i === c.m-1);
+  });
+}
+function showDetail(i, cyStr){
+  const cy = +cyStr, M = MONTHS[i], len = cLen(cy, i+1);
+  const st = j2g(c2j(cy, i+1, 1)), en = j2g(c2j(cy, i+1, len));
+  const parts = [];
+  parts.push('<h3>'+M.n+' '+N(cy)+'</h3>');
+  parts.push('<div class="sub">من '+gLong(st)+' إلى '+gLong(en)+' · '+N(len)+' '+dayWord(len)+' · '+M.season+'</div>');
+  if(M.pro) parts.push('<div class="proverb" style="background:var(--chip);color:var(--ink);margin:.2rem 0 .6rem">«'+M.pro+'»</div>');
+  if(M.plant.length) parts.push('<div style="font-size:.8rem;font-weight:800;color:var(--gold)">بيتزرع</div><ul>'+M.plant.map(x=>'<li>'+x+'</li>').join("")+'</ul>');
+  if(M.harv.length)  parts.push('<div style="font-size:.8rem;font-weight:800;color:var(--gold)">بيتحصد</div><ul>'+M.harv.map(x=>'<li>'+x+'</li>').join("")+'</ul>');
+  parts.push('<p style="font-size:.92rem;margin:.2rem 0 .5rem">'+M.field+'</p>');
+  if(M.ev.length) parts.push(M.ev.map(e=>'<div class="ev">'+e+'</div>').join(""));
+  const d = $("detail"); d.innerHTML = parts.join(""); d.hidden = false;
+  try{ d.scrollIntoView({behavior:"smooth", block:"nearest"}); }catch(e){}
+}
+
+/* ===== الإعدادات ===== */
+function applySettings(){
+  document.documentElement.dataset.size = state.size;
+  document.documentElement.dataset.digits = state.digits;
+  const b = $("btnSize");
+  b.setAttribute("aria-pressed", state.size==="big" ? "true":"false");
+  b.textContent = state.size==="big" ? "خط عادي" : "وضع كبير";
+  const g = $("btnDigits");
+  g.setAttribute("aria-pressed", state.digits==="ar" ? "true":"false");
+  g.textContent = state.digits==="ar" ? "123" : "١٢٣";
+  $("detail").hidden = true;
+  render();
+}
+$("btnSize").addEventListener("click", () => {
+  state.size = state.size==="big" ? "normal" : "big"; store("agr_size", state.size); applySettings();
+});
+$("btnDigits").addEventListener("click", () => {
+  state.digits = state.digits==="ar" ? "latin" : "ar"; store("agr_digits", state.digits); applySettings();
+});
+$("hPlus").addEventListener("click", () => {
+  state.hijriAdj = Math.min(3, state.hijriAdj+1); store("agr_hijri", state.hijriAdj); render();
+});
+$("hMinus").addEventListener("click", () => {
+  state.hijriAdj = Math.max(-3, state.hijriAdj-1); store("agr_hijri", state.hijriAdj); render();
+});
+
+/* ===== تشغيل ===== */
+(function init(){
+  const s = read("agr_size"); if(s==="big"||s==="normal") state.size = s;
+  const d = read("agr_digits"); if(d==="ar"||d==="latin") state.digits = d;
+  const hj = parseInt(read("agr_hijri")||"0",10); if(!isNaN(hj)) state.hijriAdj = Math.max(-3,Math.min(3,hj));
+  applySettings();
+  tickClock();
+  setInterval(tickClock, 1000);
+  document.addEventListener("visibilitychange", () => { if(!document.hidden){ lastDayKey=""; tickClock(); } });
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
